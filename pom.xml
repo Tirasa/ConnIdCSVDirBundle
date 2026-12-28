@@ -137,33 +137,28 @@
         <artifactId>apache-rat-plugin</artifactId>
         <version>0.18</version>
         <configuration>
-          <excludes>
-            <exclude>**/nbactions.xml</exclude>
-            <exclude>**/nb-configuration.xml</exclude>
-            <exclude>**/META-INF/cxf/**</exclude>
-            <exclude>**/META-INF/services/**</exclude>
-            <exclude>**/META-INF/MANIFEST.MF</exclude>            
-            <exclude>**/*.csv</exclude>
-            <exclude>**/archetype-resources/**</exclude>
-            <exclude>**/AdminLTE*/**</exclude>
-            <exclude>**/goal.txt</exclude>
-            <exclude>**/rat.txt</exclude>
-            <exclude>**/build-copy-javadoc-files.xml</exclude>
-            <exclude>**/maven-eclipse.xml</exclude>
-            <exclude>**/*.iml</exclude>
-            <exclude>**/*.log</exclude>
-            <exclude>**/.externalToolBuilders/**</exclude>
-            <exclude>.git/**</exclude>
-            <exclude>.idea/**</exclude>
-            <exclude>**/.settings/**</exclude>
-            <exclude>**/.*</exclude>
-            <exclude>**/deb/control/conffiles</exclude>
-            <exclude>**/deb/control/control</exclude>
-            <exclude>**/*.lst</exclude>
-            <exclude>**/*.json</exclude>
-            <exclude>**/banner.txt</exclude>
-            <exclude>**/target/**</exclude>
-          </excludes>
+          <inputExcludes>
+            <inputExcludes>**/nbactions.xml</inputExcludes>
+            <inputExcludes>**/nb-configuration.xml</inputExcludes>
+            <inputExcludes>**/META-INF/cxf/**</inputExcludes>
+            <inputExcludes>**/META-INF/services/**</inputExcludes>
+            <inputExcludes>**/META-INF/MANIFEST.MF</inputExcludes>            
+            <inputExcludes>**/*.csv</inputExcludes>
+            <inputExcludes>**/goal.txt</inputExcludes>
+            <inputExcludes>**/rat.txt</inputExcludes>
+            <inputExcludes>**/build-copy-javadoc-files.xml</inputExcludes>
+            <inputExcludes>**/maven-eclipse.xml</inputExcludes>
+            <inputExcludes>**/*.iml</inputExcludes>
+            <inputExcludes>**/*.log</inputExcludes>
+            <inputExcludes>**/.externalToolBuilders/**</inputExcludes>
+            <inputExcludes>.git/**</inputExcludes>
+            <inputExcludes>.idea/**</inputExcludes>
+            <inputExcludes>**/.settings/**</inputExcludes>
+            <inputExcludes>**/.*</inputExcludes>
+            <inputExcludes>**/*.lst</inputExcludes>
+            <inputExcludes>**/*.json</inputExcludes>
+            <inputExcludes>**/target/**</inputExcludes>
+          </inputExcludes>
         </configuration>
         <executions>
           <execution>
