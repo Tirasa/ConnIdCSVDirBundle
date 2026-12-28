@@ -134,7 +134,7 @@ public abstract class AbstractTest {
     }
 
     protected static File createFile(final String name, final List<TestAccount> testAccounts) throws IOException {
-        final File file = File.createTempFile(name, ".csv", testSourceDir);
+        final File file = Files.createTempFile(testSourceDir.toPath(), name, ".csv").toFile();
         file.deleteOnExit();
 
         try (PrintWriter wrt = writeOutFileData(file.toPath())) {
@@ -162,7 +162,7 @@ public abstract class AbstractTest {
     }
 
     protected static File createSampleFile(final String name, final int thousands) throws IOException {
-        final File file = File.createTempFile(name, ".csv", testSourceDir);
+        final File file = Files.createTempFile(testSourceDir.toPath(), name, ".csv").toFile();
         file.deleteOnExit();
 
         try (PrintWriter wrt = writeOutFileData(file.toPath())) {
