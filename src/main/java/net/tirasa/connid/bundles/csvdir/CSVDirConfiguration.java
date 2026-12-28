@@ -16,6 +16,7 @@
 package net.tirasa.connid.bundles.csvdir;
 
 import java.nio.charset.Charset;
+import java.util.regex.Pattern;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.spi.AbstractConfiguration;
@@ -27,6 +28,10 @@ import org.identityconnectors.framework.spi.ConfigurationProperty;
  *
  */
 public class CSVDirConfiguration extends AbstractConfiguration {
+
+    // Field / key column / object class column names are interpolated raw into CREATE TEXT TABLE / INSERT /
+    // UPDATE / DELETE statements, so they must be plain SQL identifiers and cannot contain SQL syntax.
+    private static final Pattern SQL_IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     private String keyseparator = ",";
 
@@ -351,7 +356,8 @@ public class CSVDirConfiguration extends AbstractConfiguration {
      * Determine if all the values are valid.
      *
      * @throws IllegalArgumentException if encoding or fileMask or sourcePath or keyColumnName or passwordColumnName or
-     * deleteColumnName or fields is blank or null.
+     * deleteColumnName or fields is blank or null, or if a field / key column / object class column name is not a
+     * plain SQL identifier.
      * @throws IllegalStateException if the text qualifier and field delimiter are the same.
      * @throws RuntimeException if the file is not found.
      * @throws java.nio.charset.IllegalCharsetNameException if the character set name is invalid
@@ -391,10 +397,34 @@ public class CSVDirConfiguration extends AbstractConfiguration {
             throw new IllegalArgumentException("Column names must not be blank!");
         }
 
+        // make sure every field name is a plain SQL identifier (interpolated raw into SQL)
+        for (String field : this.fields) {
+            String name = field == null ? null : field.trim();
+            if (StringUtil.isBlank(name) || !SQL_IDENTIFIER.matcher(name).matches()) {
+                throw new IllegalArgumentException("Column name must be a plain identifier: " + field);
+            }
+        }
+
+        // make sure key column names are plain SQL identifiers too
+        if (this.keyColumnNames != null) {
+            for (String key : this.keyColumnNames) {
+                String name = key == null ? null : key.trim();
+                if (StringUtil.isBlank(name) || !SQL_IDENTIFIER.matcher(name).matches()) {
+                    throw new IllegalArgumentException("Key column name must be a plain identifier: " + key);
+                }
+            }
+        }
+
+        // make sure object class column is a plain SQL identifier when set
+        if (this.objectClassColumn != null
+                && !SQL_IDENTIFIER.matcher(this.objectClassColumn.trim()).matches()) {
+            throw new IllegalArgumentException(
+                    "Object class column must be a plain identifier: " + this.objectClassColumn);
+        }
+
         // make sure key separator is set..
         if (StringUtil.isBlank(this.keyseparator)) {
             throw new IllegalArgumentException("File mask must not be blank!");
         }
     }
-
 }

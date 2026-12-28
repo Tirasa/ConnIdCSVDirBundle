@@ -102,4 +102,51 @@ public class CSVDirConfigurationTests extends AbstractTest {
             // should throw..
         }
     }
+
+    @Test
+    public void testFieldsMustBePlainIdentifiers() throws Exception {
+        final CSVDirConfiguration config = new CSVDirConfiguration();
+        config.setFileMask(".*\\.csv");
+        config.setKeyColumnNames(new String[] { "uid" });
+        config.setFields(new String[] { "accountid" });
+        config.setSourcePath(System.getProperty("java.io.tmpdir"));
+        config.setKeyseparator(",");
+
+        // valid plain identifiers are accepted
+        config.setFields(new String[] { "accountid", "first_name", "Name1" });
+        config.validate();
+
+        // SQL injection in a field name is rejected
+        config.setFields(new String[] { "accountid", "A VARCHAR(10)); DROP TABLE users; --" });
+        try {
+            config.validate();
+            fail("Expected IllegalArgumentException for SQL injection field name");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+
+        // SQL injection in a key column name is rejected
+        config.setFields(new String[] { "accountid" });
+        config.setKeyColumnNames(new String[] { "uid; DELETE FROM users" });
+        try {
+            config.validate();
+            fail("Expected IllegalArgumentException for SQL injection key column name");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+
+        // SQL injection in object class column is rejected
+        config.setKeyColumnNames(new String[] { "uid" });
+        config.setObjectClassColumn("OC; DROP TABLE t");
+        try {
+            config.validate();
+            fail("Expected IllegalArgumentException for SQL injection object class column");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+
+        // valid object class column is accepted
+        config.setObjectClassColumn("OC");
+        config.validate();
+    }
 }
